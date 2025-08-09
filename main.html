@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Pulse Website - Communities & Portals</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+  nav {
+    background-color: #333;
+    overflow: hidden;
+    padding: 10px;
+  }
+  nav a, nav button {
+    float: left;
+    color: white;
+    text-decoration: none;
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .nav-right {
+    float: right;
+  }
+  nav a:hover, nav button:hover {
+    background-color: #575757;
+  }
+  .page { display: none; padding: 20px; }
+  .active { display: block; }
+  .top-left-message {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: red;
+    font-weight: bold;
+  }
+  .hidden { display: none !important; }
+
+  /* Center Buttons */
+  .center-buttons {
+    text-align: center;
+    margin-top: 100px;
+  }
+  .center-buttons button {
+    padding: 14px 28px;
+    font-size: 18px;
+    margin: 20px;
+    cursor: pointer;
+  }
+
+  hr {
+    width: 40%;
+    margin: 20px auto;
+  }
+
+  /* Form Inputs */
+  form label {
+    display: block;
+    margin-top: 10px;
+  }
+  form input[type=text], form input[type=password] {
+    width: 300px;
+    padding: 8px;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  form button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Community Oval */
+  #communityList {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+  }
+  .community-oval {
+    width: 200px;
+    height: 140px;
+    border-radius: 50px;
+    background: #007bff;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 15px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+  .community-name {
+    font-weight: bold;
+    font-size: 18px;
+    text-align: center;
+  }
+  .community-oval button {
+    background: white;
+    color: #007bff;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-weight: bold;
+    cursor: pointer;
+    align-self: center;
+    margin-bottom: 8px;
+  }
+  .community-oval button:hover {
+    background: #0056b3;
+    color: white;
+  }
+
+  /* Portals Menu */
+  #portalsMenu button {
+    margin: 10px;
+    padding: 10px 18px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Admin Portal Customization */
+  #customizationSection {
+    text-align: center;
+    margin-top: 40px;
+  }
+  #customizationDropdown {
+    margin-top: 10px;
+    font-size: 16px;
+    padding: 8px;
+    cursor: pointer;
+  }
+
+  /* Permission Keys Page */
+  #permissionKeysPage {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  #permissionKeysPage h2 {
+    text-align: center;
+  }
+  #permissionKeysList {
+    margin-top: 20px;
+  }
+  .permission-key-item {
+    background: #eee;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+
+  /* New Permission Key Popup */
+  #newPermissionKeyPopup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 1000;
+    width: 320px;
+    display: none;
+  }
+  #newPermissionKeyPopup h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+  #newPermissionKeyPopup label {
+    display: block;
+    margin: 10px 0 4px;
+  }
+  #newPermissionKeyPopup input[type=text] {
+    width: 100%;
+    padding: 6px;
+    font-size: 14px;
+  }
+  #newPermissionKeyPopup .checkbox-group {
+    margin: 8px 0;
+  }
+  #newPermissionKeyPopup button {
+    margin-top: 15px;
+    padding: 8px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* Join Community Popup */
+  #joinCommunityPopup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 1000;
+    width: 320px;
+    display: none;
+  }
+  #joinCommunityPopup h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+  #joinCommunityPopup input[type=text] {
+    width: 100%;
+    padding: 6px;
+    font-size: 14px;
+  }
+  #joinCommunityPopup button {
+    margin-top: 15px;
+    padding: 8px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* Portal Access Key Popup */
+  #accessKeyPopup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 1000;
+    width: 320px;
+    display: none;
+  }
+  #accessKeyPopup h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+  #accessKeyPopup input[type=text] {
+    width: 100%;
+    padding: 6px;
+    font-size: 14px;
+  }
+  #accessKeyPopup button {
+    margin-top: 15px;
+    padding: 8px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+<nav>
+  <a href="#" onclick="showPage('home')" id="homeNav">Home</a>
+  <a href="#" onclick="showPage('about')" id="aboutNav">About Us</a>
+  <a href="#" onclick="showPage('pricing')" id="pricingNav">Pricing</a>
+
+  <button id="pulseCoreTeamBtn" class="hidden" onclick="showPage('pulseCoreTeam')">Pulse Core Team</button>
+
+  <div class="nav-right">
+    <button id="loginNavBtn" onclick="showPage('login')">Login</button>
+    <button id="signupNavBtn" onclick="showPage('signup')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- Home Page -->
+<div id="home" class="page active">
+  <h1>Welcome to the Home Page</h1>
+
+  <div id="communityButtons" class="center-buttons hidden">
+    <button onclick="showJoinCommunityPopup()">Join Community</button>
+    <button onclick="showPage('createCommunity')">Create Community</button>
+    <hr>
+  </div>
+
+  <div id="communityList"></div>
+</div>
+
+<!-- About & Pricing -->
+<div id="about" class="page">
+  <h1>About Us</h1>
+  <p>We are a cool team doing cool things.</p>
+</div>
+
+<div id="pricing" class="page">
+  <h1>Pricing</h1>
+  <p>Our pricing is simple and transparent.</p>
+</div>
+
+<!-- Signup -->
+<div id="signup" class="page">
+  <h1>Create an Account</h1>
+  <form onsubmit="signUp(event)">
+    <label>Username:</label>
+    <input type="text" id="signupUsername" required />
+    <label>Password:</label>
+    <input type="password" id="signupPassword" required />
+    <button type="submit">Sign Up</button>
+  </form>
+</div>
+
+<!-- Login -->
+<div id="login" class="page">
+  <div class="top-left-message">Please login before entering the next page</div>
+  <h1>Login</h1>
+  <form onsubmit="login(event)">
+    <label>Username:</label>
+    <input type="text" id="loginUsername" required />
+    <label>Password:</label>
+    <input type="password" id="loginPassword" required />
+    <button type="submit">Login</button>
+  </form>
+</div>
+
+<!-- Create Community -->
+<div id="createCommunity" class="page">
+  <h1>Create Community</h1>
+  <form onsubmit="submitCommunity(event)">
+    <label>Community Name (required):</label>
+    <input type="text" id="communityName" required />
+
+    <label>Join Code (required):</label>
+    <input type="text" id="joinCode" required />
+
+    <label>Your Name (required):</label>
+    <input type="text" id="creatorName" required />
+
+    <button type="submit">Create Community</button>
+  </form>
+</div>
+
+<!-- Community View Page -->
+<div id="communityView" class="page">
+  <h1 id="communityViewName"></h1>
+  <p><strong>Created by:</strong> <span id="communityCreator"></span></p>
+
+  <div id="portalAccessSection">
+    <label>Enter Permission Key to Access Portals:</label>
+    <input type="text" id="permissionKeyInput" placeholder="Type key and press Enter" />
+  </div>
+
+  <div id="portalsMenu" class="hidden">
+    <button onclick="openPortal('Fire Portal')">Fire Portal</button>
+    <button onclick="openPortal('Police Portal')">Police Portal</button>
+    <button onclick="openPortal('Civilian Portal')">Civilian Portal</button>
+    <button onclick="openPortal('Admin Portal')">Admin Portal</button>
+  </div>
+
+  <div id="portalContent" style="margin-top: 20px;"></div>
+
+  <button onclick="goBackToHome()" style="margin-top: 30px;">Back to Communities</button>
+</div>
+
+<!-- Admin Portal -->
+<div id="adminPortalPage" class="page">
+  <h2>Admin Portal</h2>
+  <div id="customizationSection">
+    <button onclick="toggleCustomizationDropdown()">Customization ▼</button>
+    <div id="customizationDropdown" style="display:none; margin-top: 10px;">
+      <button onclick="showPermissionKeysPage()">Permission Key</button>
+    </div>
+  </div>
+  <div id="adminPortalContent" style="margin-top: 30px;"></div>
+</div>
+
+<!-- Permission Keys Page -->
+<div id="permissionKeysPage" class="page">
+  <h2>Permission Keys</h2>
+  <button onclick="showNewPermissionKeyPopup()">New</button>
+
+  <div id="permissionKeysList"></div>
+
+  <button onclick="showAdminPortal()" style="margin-top: 20px;">Back to Admin Portal</button>
+</div>
+
+<!-- Popups -->
+
+<!-- New Permission Key Popup -->
+<div id="newPermissionKeyPopup">
+  <h3>Permission Key</h3>
+  <label for="newKeyName">Permission Key</label>
+  <input type="text" id="newKeyName" />
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="firePortalCheck" /> Fire Portal</label>
+  </div>
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="policePortalCheck" /> Police Portal</label>
+  </div>
+  <button onclick="createPermissionKey()">Send</button>
+  <button style="margin-top:10px;" onclick="closeNewPermissionKeyPopup()">Cancel</button>
+</div>
+
+<!-- Join Community Popup -->
+<div id="joinCommunityPopup">
+  <h3>Join Community</h3>
+  <input type="text" id="joinCodeInput" placeholder="Enter Join Code" />
+  <button onclick="joinCommunity()">Join</button>
+  <button style="margin-top:10px;" onclick="closeJoinCommunityPopup()">Cancel</button>
+</div>
+
+<script>
+  // Storage keys
+  const USERS_KEY = "pulse_users";
+  const COMMUNITIES_KEY = "pulse_communities";
+
+  // Current session
+  let currentUser = null;
+  let currentCommunity = null;
+  let currentPermissions = null;
+
+  // Permission keys storage per community
+  // Structure: { communityId: [{keyName, portals:[ 'Fire Portal', 'Police Portal', ... ]}, ...], ... }
+  // Stored inside each community for simplicity.
+
+  // UTILITIES
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+  function loadUsers() {
+    const u = localStorage.getItem(USERS_KEY);
+    return u ? JSON.parse(u) : [];
+  }
+  function saveCommunities(comms) {
+    localStorage.setItem(COMMUNITIES_KEY, JSON.stringify(comms));
+  }
+  function loadCommunities() {
+    const c = localStorage.getItem(COMMUNITIES_KEY);
+    return c ? JSON.parse(c) : [];
+  }
+
+  // NAVIGATION
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById(id);
+    if (!page) return;
+    page.classList.add('active');
+
+    // Show/hide community buttons on home based on login
+    if(id === 'home') {
+      document.getElementById('communityButtons').classList.toggle('hidden', !currentUser);
+      renderCommunities();
+    }
+  }
+
+  // LOGIN / SIGNUP
+  function signUp(e) {
+    e.preventDefault();
+    const username = document.getElementById('signupUsername').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    if(!username || !password) {
+      alert('Fill all fields');
+      return;
+    }
+    let users = loadUsers();
+    if(users.find(u => u.username === username)) {
+      alert('Username already exists');
+      return;
+    }
+    users.push({username, password});
+    saveUsers(users);
+    alert('Account created! Please login.');
+    showPage('login');
+  }
+  function login(e) {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    let users = loadUsers();
+    let user = users.find(u => u.username === username && u.password === password);
+    if(!user) {
+      alert('Invalid username or password');
+      return;
+    }
+    currentUser = user;
+    document.querySelector('.nav-right').innerHTML = `
+      <span style="color:white; margin-right:15px;">Hello, ${username}</span>
+      <button onclick="logout()">Logout</button>
+    `;
+    showPage('home');
+  }
+  function logout() {
+    currentUser = null;
+    currentCommunity = null;
+    currentPermissions = null;
+    document.querySelector('.nav-right').innerHTML = `
+      <button id="loginNavBtn" onclick="showPage('login')">Login</button>
+      <button id="signupNavBtn" onclick="showPage('signup')">Sign Up</button>
+    `;
+    showPage('home');
+  }
+
+  // COMMUNITY CREATION & LISTING
+  function submitCommunity(e) {
+    e.preventDefault();
+    const name = document.getElementById('communityName').value.trim();
+    const joinCode = document.getElementById('joinCode').value.trim();
+    const creatorName = document.getElementById('creatorName').value.trim();
+    if(!name || !joinCode || !creatorName) {
+      alert('Fill all required fields');
+      return;
+    }
+
+    let communities = loadCommunities();
+    if(communities.find(c => c.name.toLowerCase() === name.toLowerCase())) {
+      alert('Community name already exists');
+      return;
+    }
+
+    // Create community object
+    const community = {
+      id: Date.now().toString(),
+      name,
+      joinCode,
+      creatorName,
+      permissionKeys: [], // store permission keys here
+      members: [creatorName], // store joined members
+    };
+    communities.push(community);
+    saveCommunities(communities);
+
+    alert(`Community "${name}" created!`);
+
+    // Reset form
+    document.getElementById('communityName').value = '';
+    document.getElementById('joinCode').value = '';
+    document.getElementById('creatorName').value = '';
+
+    showPage('home');
+    renderCommunities();
+  }
+
+  function renderCommunities() {
+    const list = document.getElementById('communityList');
+    list.innerHTML = '';
+    const communities = loadCommunities();
+
+    if(communities.length === 0) {
+      list.innerHTML = '<p style="text-align:center; color:#777;">No communities created yet.</p>';
+      return;
+    }
+
+    for (const comm of communities) {
+      const oval = document.createElement('div');
+      oval.className = 'community-oval';
+      oval.innerHTML = `
+        <div class="community-name">${comm.name}</div>
+        <button>View</button>
+      `;
+      oval.querySelector('button').onclick = () => openCommunityView(comm.id);
+      list.appendChild(oval);
+    }
+  }
+
+  // COMMUNITY VIEW & PORTALS
+  function openCommunityView(id) {
+    const communities = loadCommunities();
+    const comm = communities.find(c => c.id === id);
+    if(!comm) return alert('Community not found');
+
+    currentCommunity = comm;
+    currentPermissions = null;
+    document.getElementById('communityViewName').textContent = comm.name;
+    document.getElementById('communityCreator').textContent = comm.creatorName;
+
+    // Show permission input and hide portals menu + content
+    document.getElementById('portalAccessSection').style.display = 'block';
+    document.getElementById('portalsMenu').classList.add('hidden');
+    document.getElementById('portalContent').innerHTML = '';
+    document.getElementById('permissionKeyInput').value = '';
+
+    showPage('communityView');
+
+    // Set Enter key for permission input
+    const permInput = document.getElementById('permissionKeyInput');
+    permInput.onkeydown = e => {
+      if(e.key === 'Enter') {
+        checkPermissionKey(permInput.value.trim());
+      }
+    };
+  }
+
+  // Check permission key entered
+  function checkPermissionKey(key) {
+    if(!currentCommunity) return alert('No community loaded');
+    if(!key) return alert('Please enter a key');
+
+    // Check key inside community permissionKeys
+    const pk = currentCommunity.permissionKeys.find(k => k.keyName === key);
+    if(!pk) return alert('Invalid permission key');
+
+    currentPermissions = pk.portals; // array of portals this key grants access to
+
+    // Show portals menu and only enable buttons allowed by permissions
+    const portalsMenu = document.getElementById('portalsMenu');
+    portalsMenu.classList.remove('hidden');
+
+    for(const btn of portalsMenu.querySelectorAll('button')) {
+      const portalName = btn.textContent;
+      btn.disabled = !currentPermissions.includes(portalName);
+      btn.style.opacity = btn.disabled ? '0.5' : '1';
+    }
+
+    alert(`Access granted to portals: ${currentPermissions.join(', ')}`);
+  }
+
+  // Open portal content
+  function openPortal(name) {
+    const content = document.getElementById('portalContent');
+    content.innerHTML = ''; // clear
+
+    if(name === 'Admin Portal') {
+      showAdminPortal();
+      return;
+    }
+
+    content.innerHTML = `<h3>${name}</h3><p>This is the ${name} content area. Customize as needed.</p>`;
+  }
+
+  // Go back to communities list
+  function goBackToHome() {
+    currentCommunity = null;
+    currentPermissions = null;
+    showPage('home');
+  }
+
+  // ADMIN PORTAL
+  function showAdminPortal() {
+    showPage('adminPortalPage');
+    document.getElementById('customizationDropdown').style.display = 'none';
+    document.getElementById('adminPortalContent').innerHTML = `<p>Select customization option from above.</p>`;
+  }
+  function toggleCustomizationDropdown() {
+    const dd = document.getElementById('customizationDropdown');
+    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // PERMISSION KEYS MANAGEMENT
+  function showPermissionKeysPage() {
+    showPage('permissionKeysPage');
+    renderPermissionKeys();
+  }
+  function renderPermissionKeys() {
+    const container = document.getElementById('permissionKeysList');
+    container.innerHTML = '';
+    if(!currentCommunity) return;
+
+    if(currentCommunity.permissionKeys.length === 0) {
+      container.innerHTML = '<p>No permission keys created yet.</p>';
+      return;
+    }
+
+    for(const pk of currentCommunity.permissionKeys) {
+      const div = document.createElement('div');
+      div.textContent = `Key: ${pk.keyName} | Grants Access to: ${pk.portals.join(', ')}`;
+      container.appendChild(div);
+    }
+  }
+
+  // New Permission Key Popup
+  function showNewPermissionKeyPopup() {
+    document.getElementById('newPermissionKeyPopup').style.display = 'block';
+  }
+  function closeNewPermissionKeyPopup() {
+    document.getElementById('newPermissionKeyPopup').style.display = 'none';
+
+    // Clear inputs
+    document.getElementById('newKeyName').value = '';
+    document.getElementById('firePortalCheck').checked = false;
+    document.getElementById('policePortalCheck').checked = false;
+  }
+  function createPermissionKey() {
+    if(!currentCommunity) return alert('No community loaded');
+    const keyName = document.getElementById('newKeyName').value.trim();
+    if(!keyName) return alert('Enter a key name');
+
+    // Collect portals selected
+    const portals = [];
+    if(document.getElementById('firePortalCheck').checked) portals.push('Fire Portal');
+    if(document.getElementById('policePortalCheck').checked) portals.push('Police Portal');
+
+    if(portals.length === 0) return alert('Select at least one portal');
+
+    // Check if key already exists
+    if(currentCommunity.permissionKeys.find(k => k.keyName === keyName)) {
+      return alert('Permission key already exists');
+    }
+
+    // Add to community permissionKeys
+    currentCommunity.permissionKeys.push({keyName, portals});
+    // Save communities back
+    let communities = loadCommunities();
+    const idx = communities.findIndex(c => c.id === currentCommunity.id);
+    if(idx !== -1) {
+      communities[idx] = currentCommunity;
+      saveCommunities(communities);
+    }
+    alert('Permission key created');
+    closeNewPermissionKeyPopup();
+    renderPermissionKeys();
+  }
+
+  // JOIN COMMUNITY POPUP
+  function showJoinCommunityPopup() {
+    document.getElementById('joinCommunityPopup').style.display = 'block';
+  }
+  function closeJoinCommunityPopup() {
+    document.getElementById('joinCommunityPopup').style.display = 'none';
+    document.getElementById('joinCodeInput').value = '';
+  }
+  function joinCommunity() {
+    const code = document.getElementById('joinCodeInput').value.trim();
+    if(!code) return alert('Enter a join code');
+    let communities = loadCommunities();
+    const comm = communities.find(c => c.joinCode === code);
+    if(!comm) return alert('Invalid join code');
+
+    if(!comm.members.includes(currentUser.username)) {
+      comm.members.push(currentUser.username);
+      saveCommunities(communities);
+    }
+    alert(`Joined community "${comm.name}"`);
+    closeJoinCommunityPopup();
+    renderCommunities();
+  }
+
+  // INITIAL SETUP
+  document.addEventListener('DOMContentLoaded', () => {
+    // Setup nav buttons
+    document.getElementById('loginNavBtn').onclick = () => showPage('login');
+    document.getElementById('signupNavBtn').onclick = () => showPage('signup');
+
+    // Setup form submissions
+    document.getElementById('signupForm').onsubmit = signUp;
+    document.getElementById('loginForm').onsubmit = login;
+    document.getElementById('communityForm').onsubmit = submitCommunity;
+
+    // Setup join community
+    document.getElementById('joinCommunityBtn').onclick = showJoinCommunityPopup;
+    document.getElementById('cancelJoinCommunityBtn').onclick = closeJoinCommunityPopup;
+
+    // Initial state
+    showPage('home');
+  });
+</script>
+
+</body>
+</html>
